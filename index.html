@@ -1,0 +1,1946 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PUSMENDIK | Aplikasi CBT PSAS Bahasa Indonesia Kelas IX</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* Mencegah seleksi teks dan drag saat ujian berlangsung */
+    .exam-locked {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    /* Styling pecahan matematika rapi */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-size: 0.9em;
+      line-height: 1.1;
+    }
+    .frac > span:first-child {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 3px 1px 3px;
+    }
+    .frac > span:last-child {
+      padding: 1px 3px 0 3px;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+
+    /* Animasi denyut peringatan waktu */
+    @keyframes pulseUrgent {
+      0%, 100% { background-color: #dc2626; }
+      50% { background-color: #991b1b; }
+    }
+    .timer-urgent {
+      animation: pulseUrgent 1s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- TOP HEADER BAR (MODEL ANBK / TKA PUSMENDIK KEMENDIKBUD)               -->
+  <!-- ===================================================================== -->
+  <header class="bg-gradient-to-r from-[#0f294a] via-[#1e3a8a] to-[#0369a1] text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <!-- Logo & Identitas Instansi -->
+      <div class="flex items-center gap-3">
+        <!-- SVG Emblem Pendidikan / Kemendikbud Style -->
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white/10 border border-white/25 flex items-center justify-center shrink-0 shadow-inner">
+          <svg viewBox="0 0 64 64" class="w-7 h-7 sm:w-8 sm:h-8 text-sky-200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="32,4 58,18 58,46 32,60 6,46 6,18" stroke="currentColor" stroke-width="3" fill="rgba(255,255,255,0.08)"/>
+            <path d="M32 14L14 23L32 32L50 23L32 14Z" fill="#38bdf8"/>
+            <path d="M20 28V40C20 43.5 25.4 47 32 47C38.6 47 44 43.5 44 40V28" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="32" cy="11" r="2.5" fill="#fde047"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold tracking-wide text-sm sm:text-base">PUSMENDIK</span>
+            <span class="hidden sm:inline-block text-xs px-2 py-0.5 rounded bg-sky-400/20 border border-sky-300/30 font-semibold text-sky-100">CBT - PSAS 2026/2027</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-sky-100/90 leading-tight">SMP Negeri 33 Surabaya • PSAS Bahasa Indonesia Kelas IX</p>
+        </div>
+      </div>
+
+      <!-- Status Keamanan & Info Peserta -->
+      <div class="flex items-center gap-2 sm:gap-4">
+        <div id="security-badge" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-300/40 text-emerald-100 text-xs font-semibold">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <span class="hidden md:inline">MODE TERKUNCI AKTIF</span>
+          <span class="md:hidden">TERKUNCI</span>
+        </div>
+
+        <div class="flex items-center gap-2.5 bg-white/10 border border-white/20 rounded-xl px-3 py-1.5">
+          <div class="w-7 h-7 rounded-full bg-sky-500 flex items-center justify-center font-bold text-xs text-white shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          </div>
+          <div class="text-right">
+            <p id="header-student-name" class="text-xs font-bold leading-tight truncate max-w-[110px] sm:max-w-[180px]">PESERTA PSAS 2026</p>
+            <p class="text-[10px] text-sky-200 leading-tight">B. INDONESIA (40 SOAL)</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: HALAMAN LOGIN & KONFIRMASI DATA PESERTA (ANBK STYLE)          -->
+  <!-- ===================================================================== -->
+  <main id="view-login" class="flex-1 flex items-center justify-center p-4 sm:p-6">
+    <div class="max-w-4xl w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      
+      <!-- Panel Kiri: Informasi & Pakta Integritas -->
+      <div class="lg:col-span-5 bg-gradient-to-br from-[#1e3a8a] to-[#0f172a] text-white rounded-2xl p-6 sm:p-7 shadow-xl flex flex-col justify-between">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-sky-400/20 border border-sky-300/30 text-sky-200 text-xs font-semibold mb-4">
+            NASKAH SOAL PSAS KELAS IX / SEMESTER 1
+          </span>
+          <h1 class="text-xl sm:text-2xl font-extrabold leading-snug mb-3">
+            Penilaian Sumatif Akhir Semester (PSAS) Bahasa Indonesia
+          </h1>
+          <p class="text-sm text-slate-300 leading-relaxed mb-6">
+            SMP Negeri 33 Surabaya • Jl. Putat Gede Selatan No. 8 Surabaya. Kurikulum Merdeka (30 PG, 5 PGK, 5 Benar/Salah).
+          </p>
+
+          <!-- Kotak Aturan Keamanan -->
+          <div class="bg-amber-500/15 border border-amber-400/40 rounded-xl p-4 space-y-2.5">
+            <div class="flex items-center gap-2 text-amber-300 font-bold text-xs uppercase tracking-wider">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              <span>Sistem Proteksi Ujian (Anti-Cheat)</span>
+            </div>
+            <ul class="text-xs text-amber-100/90 space-y-1.5 list-disc pl-4 leading-relaxed">
+              <li>Waktu pengerjaan <strong>75 Menit</strong> berjalan otomatis dan tidak dapat dijeda.</li>
+              <li>Aplikasi otomatis mengaktifkan <strong>Mode Layar Penuh (Fullscreen)</strong>.</li>
+              <li>Peserta <strong>dilarang keluar dari web</strong>, berpindah tab, mengecilkan layar, atau menekan tombol ESC/Inspect.</li>
+              <li>Setiap upaya keluar akan dicatat sebagai pelanggaran dan ujian otomatis dikumpulkan jika mencapai batas maksimal (5 kali).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-white/15 flex items-center justify-between text-xs text-slate-300">
+          <span>Versi CBT: 2026.5.1-TKA</span>
+          <span>Status Server: <strong class="text-emerald-400">ONLINE</strong></span>
+        </div>
+      </div>
+
+      <!-- Panel Kanan: Konfirmasi Data Peserta -->
+      <div class="lg:col-span-7 bg-white rounded-2xl p-6 sm:p-8 shadow-xl border border-slate-200 flex flex-col justify-between">
+        <div>
+          <div class="border-b border-slate-200 pb-4 mb-5">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-800">Konfirmasi Data Peserta</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Pastikan data peserta dan token tes sudah sesuai sebelum menekan tombol Mulai.</p>
+          </div>
+
+          <form id="start-exam-form" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="input-kode" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Kelas / No. Absen</label>
+                <input type="text" id="input-kode" placeholder="Contoh: 9G / Absen 14" required
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-800 font-semibold text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none transition" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Mata Uji</label>
+                <input type="text" value="BAHASA INDONESIA (40 Soal)" readonly
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-slate-700 font-semibold text-sm focus:outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label for="input-nama" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Nama Lengkap Peserta</label>
+              <input type="text" id="input-nama" required
+                placeholder="Ketik nama lengkap Anda..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-800 font-semibold text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none transition" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Alokasi Waktu</label>
+                <div class="w-full px-3.5 py-2.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 font-bold text-sm flex items-center gap-2">
+                  <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  <span>75 Menit (01:15:00)</span>
+                </div>
+              </div>
+              <div>
+                <label for="input-token" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Token Ujian</label>
+                <div class="flex gap-2">
+                  <input type="text" id="input-token" value="PSAS9BIN" required
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-800 font-extrabold tracking-widest uppercase text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <label class="flex items-start gap-2.5 cursor-pointer select-none">
+                <input type="checkbox" id="agree-rules" checked required class="mt-1 w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
+                <span class="text-xs text-slate-600 leading-relaxed">
+                  Saya menyatakan siap mengikuti ujian dengan jujur dan bersedia mengaktifkan <strong>Mode Terkunci Layar Penuh</strong> tanpa keluar dari aplikasi selama 75 menit.
+                </span>
+              </label>
+            </div>
+
+            <div class="pt-3">
+              <button type="submit"
+                class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-blue-700 to-sky-600 hover:from-blue-800 hover:to-sky-700 text-white font-bold text-sm sm:text-base shadow-lg shadow-blue-600/25 transition transform active:scale-[0.99] flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>MULAI UJIAN SEKARANG</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: HALAMAN UJIAN AKTIF (CBT TKA KEMENDIKBUD)                     -->
+  <!-- ===================================================================== -->
+  <section id="view-exam" class="hidden flex-1 flex flex-col">
+    
+    <!-- Sub-Header Toolbar (Nomor Soal, Ukuran Font, Timer 75 Menit, Daftar Soal) -->
+    <div class="bg-white border-b border-slate-200 shadow-sm sticky top-[56px] sm:top-[60px] z-20">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        
+        <!-- Nomor Soal & Tipe Soal -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="flex items-center gap-1.5 bg-slate-100 border border-slate-300 rounded-xl px-3 py-1.5">
+            <span class="text-xs font-bold text-slate-600 uppercase">SOAL NO.</span>
+            <span id="current-q-number" class="px-2.5 py-0.5 rounded-lg bg-blue-700 text-white font-extrabold text-sm">1</span>
+          </div>
+          <span id="current-q-type" class="hidden sm:inline-block text-xs font-semibold px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200">
+            Pilihan Ganda
+          </span>
+        </div>
+
+        <!-- Pengaturan Ukuran Huruf (Ciri Khas ANBK) -->
+        <div class="hidden md:flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <span class="text-xs text-slate-500 font-medium px-2">Ukuran Soal:</span>
+          <button type="button" onclick="setFontSize('sm')" id="font-btn-sm" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-white transition">A-</button>
+          <button type="button" onclick="setFontSize('base')" id="font-btn-base" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-blue-700 shadow-sm transition">A</button>
+          <button type="button" onclick="setFontSize('lg')" id="font-btn-lg" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-white transition">A+</button>
+        </div>
+
+        <!-- Timer Mundur 75 Menit & Tombol Daftar Soal -->
+        <div class="flex items-center gap-2 sm:gap-3 ml-auto md:ml-0">
+          <!-- Countdown Box -->
+          <div id="timer-container" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 text-white shadow-sm">
+            <svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <div class="leading-none">
+              <span class="hidden sm:inline text-[10px] text-slate-300 uppercase font-semibold mr-1">Sisa Waktu:</span>
+              <span id="timer-display" class="font-mono font-extrabold text-sm sm:text-base tracking-wider">75:00</span>
+            </div>
+          </div>
+
+          <!-- Tombol Daftar Soal -->
+          <button type="button" onclick="toggleDrawer(true)"
+            class="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+            <span>Daftar Soal</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Area Konten Soal Utama -->
+    <div class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-md p-5 sm:p-8 min-h-[420px] flex flex-col justify-between">
+        
+        <!-- Isi Pertanyaan, Gambar SVG / Tabel, dan Opsi Jawaban -->
+        <div id="question-content-area" class="text-base leading-relaxed text-slate-800">
+          <!-- Di-render secara dinamis oleh JavaScript -->
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Bottom Navigation Bar (3 Tombol Khas ANBK: Sebelumnya, Ragu-ragu, Berikutnya/Selesai) -->
+    <footer class="bg-white border-t border-slate-200 py-3 px-3 sm:px-6 sticky bottom-0 z-20 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+      <div class="max-w-5xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
+        
+        <!-- Tombol Sebelumnya -->
+        <button type="button" id="btn-prev" onclick="prevQuestion()"
+          class="flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-slate-200 hover:bg-slate-300 disabled:opacity-40 disabled:pointer-events-none text-slate-800 font-bold text-xs sm:text-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+          <span>Soal Sebelumnya</span>
+        </button>
+
+        <!-- Tombol Ragu-ragu (Kuning ANBK) -->
+        <button type="button" id="btn-doubt" onclick="toggleDoubt()"
+          class="flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-xs sm:text-sm shadow-sm transition">
+          <span id="doubt-checkbox-icon" class="w-4 h-4 rounded border-2 border-slate-900 flex items-center justify-center bg-white"></span>
+          <span>Ragu-ragu</span>
+        </button>
+
+        <!-- Tombol Berikutnya -->
+        <button type="button" id="btn-next" onclick="nextQuestion()"
+          class="flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+          <span>Soal Berikutnya</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+        </button>
+
+        <!-- Tombol Selesai (Muncul pada soal terakhir) -->
+        <button type="button" id="btn-finish-bottom" onclick="openSubmitModal()"
+          class="hidden items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+          <span>Selesai & Kumpulkan</span>
+        </button>
+
+      </div>
+    </footer>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 3: HASIL NILAI & PEMBAHASAN LENGKAP (SETELAH SELESAI)            -->
+  <!-- ===================================================================== -->
+  <section id="view-result" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <!-- Kartu Skor Utama -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
+      <div class="bg-gradient-to-r from-[#0f294a] to-[#1e3a8a] text-white px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-sky-300">LAPORAN HASIL EVALUASI PSAS</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5">PSAS Bahasa Indonesia Kelas IX — SMPN 33 Surabaya</h2>
+          <p id="result-student-info" class="text-xs sm:text-sm text-sky-100 mt-1"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" onclick="shareResultWhatsApp()"
+            class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+            <span>Kirim Hasil ke WhatsApp</span>
+          </button>
+          <button type="button" onclick="location.reload()"
+            class="px-4 py-2.5 rounded-xl bg-white text-blue-900 hover:bg-sky-50 font-bold text-xs sm:text-sm shadow transition">
+            Ulangi Tryout
+          </button>
+        </div>
+      </div>
+
+      <div class="p-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-center">
+          <p class="text-xs font-bold uppercase text-blue-600">Nilai Akhir</p>
+          <p id="res-score" class="text-3xl sm:text-4xl font-extrabold text-blue-900 mt-1">0</p>
+          <p class="text-[11px] text-blue-700 mt-1">Skala 0 – 100</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
+          <p class="text-xs font-bold uppercase text-emerald-600">Jawaban Benar</p>
+          <p id="res-correct" class="text-3xl sm:text-4xl font-extrabold text-emerald-700 mt-1">0</p>
+          <p class="text-[11px] text-emerald-700 mt-1">Dari 40 Soal</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-center">
+          <p class="text-xs font-bold uppercase text-rose-600">Salah / Kosong</p>
+          <p id="res-wrong" class="text-3xl sm:text-4xl font-extrabold text-rose-700 mt-1">0</p>
+          <p class="text-[11px] text-rose-700 mt-1">Perlu Review</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-100 border border-slate-200 text-center">
+          <p class="text-xs font-bold uppercase text-slate-600">Log Keamanan</p>
+          <p id="res-violations" class="text-3xl sm:text-4xl font-extrabold text-slate-800 mt-1">0</p>
+          <p id="res-time-used" class="text-[11px] text-slate-600 mt-1">Waktu: 00:00</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pembahasan Per Nomor -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-md p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4 mb-5">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-800">Kunci Jawaban & Pembahasan Lengkap</h3>
+          <p class="text-xs text-slate-500">Evaluasi pembahasan setiap nomor sesuai Kisi-Kisi PSAS Bahasa Indonesia Kelas IX.</p>
+        </div>
+      </div>
+      <div id="review-list" class="space-y-4">
+        <!-- Diisi via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- DRAWER SLIDE-OVER: DAFTAR SOAL (MODEL ANBK)                           -->
+  <!-- ===================================================================== -->
+  <div id="question-drawer" class="fixed inset-0 z-40 hidden">
+    <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-xs" onclick="toggleDrawer(false)"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl flex flex-col">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-base">DAFTAR NOMOR SOAL</h3>
+          <p class="text-xs text-slate-300">Klik nomor untuk berpindah soal</p>
+        </div>
+        <button type="button" onclick="toggleDrawer(false)" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Legenda Status -->
+      <div class="px-5 py-3 bg-slate-100 border-b border-slate-200 grid grid-cols-3 gap-2 text-[11px] font-semibold text-slate-700">
+        <div class="flex items-center gap-1.5">
+          <span class="w-3.5 h-3.5 rounded bg-slate-800 inline-block"></span>
+          <span>Dijawab (<span id="count-answered">0</span>)</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="w-3.5 h-3.5 rounded bg-amber-400 inline-block"></span>
+          <span>Ragu (<span id="count-doubt">0</span>)</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="w-3.5 h-3.5 rounded bg-white border border-slate-400 inline-block"></span>
+          <span>Kosong (<span id="count-empty">40</span>)</span>
+        </div>
+      </div>
+
+      <!-- Grid 40 Nomor -->
+      <div class="flex-1 overflow-y-auto p-5">
+        <div id="drawer-grid" class="grid grid-cols-5 gap-2.5">
+          <!-- Tombol 1-40 di-render via JS -->
+        </div>
+      </div>
+
+      <!-- Footer Drawer -->
+      <div class="p-4 border-t border-slate-200 bg-slate-50">
+        <button type="button" onclick="toggleDrawer(false); openSubmitModal();"
+          class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow transition">
+          SELESAIKAN & KUMPULKAN UJIAN
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL KONFIRMASI SELESAI UJIAN                                        -->
+  <!-- ===================================================================== -->
+  <div id="submit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center gap-3 text-amber-600 mb-3">
+        <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        </div>
+        <h3 class="text-lg font-extrabold text-slate-800">Konfirmasi Selesai Ujian</h3>
+      </div>
+      <p id="submit-modal-summary" class="text-sm text-slate-600 leading-relaxed mb-5">
+        Apakah Anda yakin ingin mengakhiri ujian ini? Jawaban yang sudah dikumpulkan tidak dapat diubah kembali.
+      </p>
+      <div class="flex items-center justify-end gap-2.5">
+        <button type="button" onclick="closeSubmitModal()"
+          class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition">
+          Kembali Mengerjakan
+        </button>
+        <button type="button" onclick="finishExam('manual')"
+          class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow transition">
+          Ya, Kumpulkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- OVERLAY PERINGATAN KEAMANAN ANTI-CHEAT (BLOKIR KELUAR DARI WEB)       -->
+  <!-- ===================================================================== -->
+  <div id="lockdown-overlay" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-red-950/95 backdrop-blur-md text-white">
+    <div class="max-w-lg w-full bg-slate-900 border-2 border-red-500 rounded-2xl p-6 sm:p-8 text-center shadow-2xl">
+      <div class="w-16 h-16 rounded-full bg-red-500/20 border-2 border-red-500 flex items-center justify-center mx-auto mb-4 animate-bounce">
+        <svg class="w-9 h-9 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+      </div>
+      <span class="inline-block px-3 py-1 rounded-full bg-red-600 text-white text-xs font-extrabold uppercase tracking-wider mb-2">
+        PERINGATAN KEAMANAN UJIAN
+      </span>
+      <h2 class="text-xl sm:text-2xl font-extrabold text-white mb-2">Anda Terdeteksi Keluar dari Mode Ujian!</h2>
+      <p id="lockdown-reason" class="text-sm text-slate-300 leading-relaxed mb-4">
+        Sistem mendeteksi Anda keluar dari layar penuh atau berpindah tab/aplikasi. Selama ujian berlangsung, peserta dilarang keluar dari web ini.
+      </p>
+      <div class="p-3 rounded-xl bg-red-950/80 border border-red-500/40 mb-6">
+        <p class="text-xs text-red-200 font-semibold">
+          Status Pelanggaran: <span id="violation-counter-text" class="text-base font-extrabold text-red-400">1 / 5</span>
+        </p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Jika mencapai 5 pelanggaran, ujian akan otomatis dikumpulkan dan dikunci.</p>
+      </div>
+      <button type="button" onclick="resumeFullscreenLock()"
+        class="w-full py-3.5 px-6 rounded-xl bg-red-600 hover:bg-red-700 text-white font-extrabold text-sm sm:text-base shadow-lg transition">
+        KEMBALI KE LAYAR PENUH UJIAN
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: BANK SOAL (30 SOAL LENGKAP), ENGINE CBT, & ANTI-CHEAT     -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * BANK SOAL PSAS BAHASA INDONESIA KELAS IX SEMESTER 1 (40 SOAL)
+     * Sesuai Kisi-Kisi Resmi SMP Negeri 33 Surabaya Tahun Pelajaran 2026/2027:
+     * - 30 Pilihan Ganda (PG)
+     * - 5 Pilihan Ganda Kompleks (PGK): No. 14, 18, 23, 30, 34
+     * - 5 Benar/Salah (BS): No. 15, 20, 28, 35, 40
+     */
+
+    const STIMULUS_JAM_MALAM = `
+      <div class="bg-slate-50 border-l-4 border-blue-600 p-4 rounded-r-xl mb-4 text-sm leading-relaxed text-slate-700 space-y-2.5">
+        <p class="font-bold text-slate-900">Bacalah kutipan teks diskusi berikut dengan saksama!</p>
+        <p>Pemerintah daerah mulai mewacanakan penerapan aturan jam malam bagi pelajar di bawah usia 18 tahun mulai pukul 22.00 WIB. Kebijakan ini dilatarbelakangi oleh meningkatnya kasus kenakalan remaja dan tawuran pada malam hari yang melibatkan peserta didik tingkat SMP dan SMA.</p>
+        <p>Pihak yang mendukung menilai aturan jam malam efektif melindungi remaja dari pergaulan bebas serta mendorong mereka fokus beristirahat demi kesiapan belajar keesokan harinya. Sebaliknya, kelompok yang menolak kebijakan ini berpendapat bahwa pembatasan jam malam secara kaku justru membatasi ruang gerak positif pelajar, seperti mengikuti bimbingan belajar malam, latihan seni, atau kegiatan sosial keagamaan yang didampingi orang tua. Menurut mereka, pengawasan keluarga jauh lebih efektif daripada sekadar larangan jam malam.</p>
+      </div>
+    `;
+
+    const STIMULUS_AI = `
+      <div class="bg-slate-50 border-l-4 border-sky-600 p-4 rounded-r-xl mb-4 text-sm leading-relaxed text-slate-700 space-y-2.5">
+        <p class="font-bold text-slate-900">Cermati teks diskusi dan ilustrasi berikut!</p>
+        <div class="my-2 flex justify-center">
+          <svg viewBox="0 0 320 110" class="w-full max-w-sm h-28 bg-white rounded-xl border border-slate-200 p-2">
+            <rect x="20" y="20" width="75" height="70" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+            <circle cx="45" cy="48" r="5" fill="#0369a1"/><circle cx="70" cy="48" r="5" fill="#0369a1"/>
+            <path d="M44,68 Q57,76 71,68" stroke="#0369a1" stroke-width="2.5" fill="none"/>
+            <text x="57" y="102" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#0f172a">Asisten AI</text>
+            <path d="M105,55 H140" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3"/>
+            <text x="122" y="48" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">VS</text>
+            <rect x="150" y="20" width="150" height="70" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="225" y="45" text-anchor="middle" font-size="10" font-weight="bold" fill="#92400e">Efisiensi Belajar</text>
+            <text x="225" y="62" text-anchor="middle" font-size="9.5" fill="#78350f">vs</text>
+            <text x="225" y="78" text-anchor="middle" font-size="10" font-weight="bold" fill="#92400e">Ketergantungan Siswa</text>
+          </svg>
+        </div>
+        <p><strong>(Paragraf 1 - Isu)</strong> Perkembangan kecerdasan buatan (<em>Artificial Intelligence/AI</em>) kini merambah dunia pendidikan dan mulai dimanfaatkan pelajar untuk membantu menyelesaikan tugas sekolah.</p>
+        <p><strong>(Paragraf 2 - Argumen Pro)</strong> Sebagian pendidik mendukung pemanfaatan AI <em>karena</em> teknologi ini mampu menyajikan penjelasan materi secara cepat dan personal sesuai kebutuhan belajar siswa. <em>Oleh sebab itu</em>, pemahaman konsep dapat tercapai lebih efisien.</p>
+        <p><strong>(Paragraf 3 - Argumen Kontra)</strong> Di sisi lain, banyak pihak mengkhawatirkan penggunaan AI tanpa kendali dapat melemahkan daya nalar kritis pelajar akibat kebiasaan menyalin jawaban secara instan.</p>
+        <p><strong>(Paragraf 4 - Simpulan)</strong> Dengan demikian, sekolah perlu menetapkan pedoman etika penggunaan AI agar tetap berfungsi sebagai alat bantu belajar, bukan pengganti proses berpikir mandiri.</p>
+      </div>
+    `;
+
+    const STIMULUS_PLASTIK = `
+      <div class="bg-slate-50 border-l-4 border-emerald-600 p-4 rounded-r-xl mb-4 text-sm leading-relaxed text-slate-700 space-y-2">
+        <p class="font-bold text-slate-900">Bacalah penggalan teks diskusi bernomor berikut!</p>
+        <p>
+          (1) Wacana penerapan larangan membawa bekal berkemasan plastik sekali pakai di lingkungan sekolah memicu beragam tanggapan dari warga sekolah.
+          (2) Berdasarkan data tim adiwiyata sekolah, sampah kemasan plastik menyumbang lebih dari 65 persen total limbah harian kantin.
+          (3) Kelompok pendukung menilai kebijakan tersebut melatih siswa peduli lingkungan dengan membiasakan penggunaan wadah makan guna ulang.
+          (4) Namun, sebagian orang tua merasa kebijakan itu cukup merepotkan apabila diterapkan mendadak tanpa masa sosialisasi yang memadai.
+        </p>
+      </div>
+    `;
+
+    const STIMULUS_WISATA = `
+      <div class="bg-slate-50 border-l-4 border-indigo-600 p-4 rounded-r-xl mb-4 text-sm leading-relaxed text-slate-700 space-y-2">
+        <p class="font-bold text-slate-900">Bacalah teks diskusi berikut!</p>
+        <p>Kegiatan wisata edukasi ke luar kota bagi siswa kelas IX kerap menjadi perdebatan menjelang akhir tahun pelajaran. Pihak sekolah dan sebagian wali murid berpandangan bahwa kegiatan ini bermanfaat memperluas wawasan sejarah serta mempererat kebersamaan angkatan sebelum kelulusan.</p>
+        <p>Akan tetapi, orang tua yang keberatan menyoroti tingginya biaya perjalanan dan faktor keselamatan di jalan raya. Mereka khawatir biaya tersebut memberatkan keluarga dengan kondisi ekonomi terbatas. [ ... ]</p>
+      </div>
+    `;
+
+    const STIMULUS_PR = `
+      <div class="bg-slate-50 border-l-4 border-amber-600 p-4 rounded-r-xl mb-4 text-sm leading-relaxed text-slate-700 space-y-2">
+        <p class="font-bold text-slate-900">Bacalah kutipan teks diskusi berikut!</p>
+        <p>Pemberian pekerjaan rumah (PR) setiap hari bagi siswa SMP masih menjadi perdebatan hangat di kalangan praktisi pendidikan. Kelompok yang setuju menyatakan bahwa PR rutin membantu mengulang pelajaran di rumah sehingga daya ingat siswa terhadap materi semakin kuat.</p>
+        <p>Sebaliknya, kelompok yang menolak menilai pemberian PR setiap hari justru menyita waktu istirahat dan bersosialisasi anak bersama keluarga. [ ... ]</p>
+      </div>
+    `;
+
+    const STIMULUS_THRIFTING = `
+      <div class="bg-slate-50 border-l-4 border-rose-600 p-4 rounded-r-xl mb-4 text-sm leading-relaxed text-slate-700 space-y-2">
+        <p class="font-bold text-slate-900">Cermati teks diskusi dan ilustrasi berikut!</p>
+        <div class="my-2 flex justify-center">
+          <svg viewBox="0 0 300 95" class="w-full max-w-xs h-24 bg-white rounded-xl border border-slate-200 p-2">
+            <path d="M55,22 L80,15 L105,22 L115,42 L100,48 L95,38 V80 H65 V38 L60,48 L45,42 Z" fill="#fecdd3" stroke="#e11d48" stroke-width="2"/>
+            <text x="80" y="56" text-anchor="middle" font-size="9" font-weight="bold" fill="#881337">THRIFT</text>
+            <text x="200" y="38" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0f172a">Tren Pakaian Bekas Impor</text>
+            <text x="200" y="56" text-anchor="middle" font-size="9.5" fill="#475569">Harga Murah vs UMKM Lokal</text>
+          </svg>
+        </div>
+        <p>(1) Fenomena berburu pakaian bekas impor atau <em>thrifting</em> kian digemari generasi muda karena menawarkan merek terkenal dengan harga terjangkau. (2) Menurut laporan asosiasi industri tekstil nasional, banjirnya pakaian bekas impor ilegal mengakibatkan penurunan omzet produsen garmen dan UMKM lokal hingga 40 persen. (3) Selain itu, pakaian bekas impor berpotensi membawa jamur kulit apabila tidak disterilkan dengan benar, <em>bahwa</em> risiko kesehatan tersebut sering diabaikan oleh pembeli demi mengejar tren mode. (4) Oleh karena itu, mereka mendorong pemerintah menertibkan impor pakaian bekas ilegal sekaligus membina UMKM lokal agar mampu bersaing secara kreatif.</p>
+      </div>
+    `;
+
+    const STIMULUS_FULLDAY = `
+      <div class="bg-slate-50 border-l-4 border-teal-600 p-4 rounded-r-xl mb-4 text-sm leading-relaxed text-slate-700 space-y-2">
+        <p class="font-bold text-slate-900">Bacalah teks diskusi berikut dengan teliti!</p>
+        <p><strong>(Paragraf 1)</strong> Penerapan sistem sekolah sehari penuh (<em>full day school</em>) dari Senin hingga Jumat menuai pro dan kontra di kalangan masyarakat.</p>
+        <p><strong>(Paragraf 2)</strong> Pendukung kebijakan ini berpendapat bahwa durasi belajar yang lebih panjang memungkinkan sekolah mengintegrasikan penguatan pendidikan karakter dan kegiatan ekstrakurikuler secara terarah. [ ... ]</p>
+        <p><strong>(Paragraf 3)</strong> Namun, pihak yang kontra mengingatkan bahwa jadwal belajar terlalu padat berisiko memicu kelelahan mental (<em>burnout</em>) pada remaja karena minimnya waktu jeda dan bermain di luar sekolah.</p>
+        <p><strong>(Paragraf 4)</strong> Sebaiknya sekolah menerapkan metode pembelajaran yang variatif dan diselingi waktu istirahat yang proporsional agar siswa tetap bugar secara fisik maupun psikis.</p>
+      </div>
+    `;
+
+    const STIMULUS_PANTUN_21_23 = `
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+        <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 text-sm">
+          <p class="font-bold text-amber-900 mb-1.5">Pantun 1</p>
+          <p class="italic leading-relaxed text-slate-800">
+            Jalan-jalan ke Kota Blitar,<br>
+            Membeli sukun di pinggir kali.<br>
+            Rajinlah belajar agar pintar,<br>
+            Kelak berguna di kemudian hari.
+          </p>
+        </div>
+        <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-3.5 text-sm">
+          <p class="font-bold text-sky-900 mb-1.5">Pantun 2</p>
+          <p class="italic leading-relaxed text-slate-800">
+            Pagi hari memetik melati,<br>
+            Bunga disusun di atas nampan.<br>
+            Walau rintangan datang silih berganti,<br>
+            Jangan menyerah menggapai harapan.
+          </p>
+        </div>
+      </div>
+    `;
+
+    const STIMULUS_PANTUN_26_28 = `
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 text-sm">
+          <p class="font-bold text-emerald-900 mb-1.5">Pantun A</p>
+          <p class="italic leading-relaxed text-slate-800">
+            Berjalan santai di tepi pantai,<br>
+            Melihat kepiting berjalan miring.<br>
+            Adik tertawa terbahak-bahak,<br>
+            Melihat kucing memakai anting.
+          </p>
+        </div>
+        <div class="bg-purple-50/70 border border-purple-200 rounded-xl p-3.5 text-sm">
+          <p class="font-bold text-purple-900 mb-1.5">Pantun B</p>
+          <p class="italic leading-relaxed text-slate-800">
+            Kalau tuan pergi ke kedai,<br>
+            Belikan saya sebungkus laksa.<br>
+            Kalau tuan memanglah pandai,<br>
+            Binatang apa tanduk di hidungnya?
+          </p>
+        </div>
+      </div>
+    `;
+
+    const STIMULUS_PIDATO_29_30 = `
+      <div class="bg-slate-50 border-l-4 border-blue-700 p-4 rounded-r-xl mb-4 text-sm leading-relaxed text-slate-700 space-y-2.5">
+        <p class="font-bold text-slate-900">Bacalah teks dan kutipan pantun berikut!</p>
+        <p>Dalam budaya Nusantara, pantun tidak hanya berfungsi sebagai hiburan lisan, tetapi juga menjadi bagian penting dalam pembuka maupun penutup pidato resmi dan musyawarah adat. Melalui rima dan kiasan yang halus, pembicara dapat menyampaikan nasihat, ajakan gotong royong, maupun kritik sosial tanpa menyinggung perasaan pendengarnya secara langsung.</p>
+        <div class="bg-white border border-slate-200 rounded-xl p-3 italic text-slate-800">
+          Sungai bersih ikannya banyak,<br>
+          Air mengalir ke tengah sawah.<br>
+          Janganlah buang sampah sembarangan,<br>
+          Agar kota kita terhindar dari musibah.
+        </div>
+      </div>
+    `;
+
+    const STIMULUS_PUISI_32_35 = `
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4 text-sm">
+        <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3.5">
+          <p class="font-bold text-blue-900 mb-1">Teks 1</p>
+          <p class="italic leading-relaxed text-slate-800">
+            Berlayar perahu menuju pulau,<br>
+            Singgah sebentar mencari ikan.<br>
+            Jika ilmu telah engkau raih,<br>
+            Jangan lupa untuk diamalkan.
+          </p>
+        </div>
+        <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5">
+          <p class="font-bold text-amber-900 mb-1">Teks 2</p>
+          <p class="italic leading-relaxed text-slate-800">
+            Wahai ananda dengarlah pesan,<br>
+            Janganlah lalai dalam belajar,<br>
+            Ilmu menjadi pelita jalan,<br>
+            Agar hidupmu tidak tersesat.
+          </p>
+        </div>
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5">
+          <p class="font-bold text-emerald-900 mb-1">Teks 3</p>
+          <p class="italic leading-relaxed text-slate-800">
+            Apabila terpelihara lidah,<br>
+            Niscaya dapat daripadanya faedah.
+          </p>
+        </div>
+      </div>
+    `;
+
+    const STIMULUS_DRAF_36_38 = `
+      <div class="bg-slate-50 border-l-4 border-orange-500 p-4 rounded-r-xl mb-4 text-sm leading-relaxed text-slate-700 space-y-2">
+        <p class="font-bold text-slate-900">Cermati ilustrasi dan draf pantun berikut!</p>
+        <p>Ketua kelas IX-G prihatin melihat beberapa siswa masih sering terlambat mengumpulkan tugas dan membuang sampah di laci meja. Ia pun menulis draf pantun untuk ditempel di majalah dinding (mading) kelas guna mengajak teman-temannya menjaga kebersihan dan kedisiplinan:</p>
+        <div class="bg-white border border-slate-200 rounded-xl p-3 italic text-slate-800">
+          (1) Pagi cerah pergi ke taman,<br>
+          (2) Melihat kupu hinggap di dahan.<br>
+          (3) Mari jaga kebersihan ruangan,<br>
+          (4) Agar kelas selalu nyaman.
+        </div>
+      </div>
+    `;
+
+    const STIMULUS_PUISI_39_40 = `
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 text-sm">
+        <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3.5">
+          <p class="font-bold text-indigo-900 mb-1">Puisi X</p>
+          <p class="italic leading-relaxed text-slate-800">
+            Ke pasar baru membeli mangga,<br>
+            Mangga manis dimakan berdua.<br>
+            Hormati guru serta orang tua,<br>
+            Hidup bahagia sepanjang masa.
+          </p>
+        </div>
+        <div class="bg-rose-50/70 border border-rose-200 rounded-xl p-3.5">
+          <p class="font-bold text-rose-900 mb-1">Puisi Y</p>
+          <p class="italic leading-relaxed text-slate-800">
+            Barang siapa tiada memegang agama,<br>
+            Sekali-kali tiada boleh dibilangkan nama.
+          </p>
+        </div>
+      </div>
+    `;
+
+    const QUESTIONS = [
+      // Nomor 1 (PG) - Gagasan Utama Teks Diskusi
+      {
+        number: 1,
+        type: 'PG',
+        question: STIMULUS_JAM_MALAM + `<p class="font-semibold">Gagasan utama yang disampaikan penulis pada kutipan teks diskusi tersebut adalah ....</p>`,
+        options: [
+          "Wacana penerapan jam malam bagi pelajar yang menimbulkan pandangan pro dan kontra di masyarakat.",
+          "Keberhasilan pemerintah daerah menghapus kasus tawuran remaja melalui sanksi jam malam.",
+          "Kewajiban seluruh sekolah untuk menyelenggarakan bimbingan belajar pada malam hari.",
+          "Larangan total bagi remaja di bawah usia 18 tahun untuk mengikuti kegiatan keagamaan."
+        ],
+        correct: 0,
+        explanation: "Paragraf pertama dan kedua membahas wacana penerapan jam malam bagi pelajar beserta alasan pihak pendukung maupun penolaknya."
+      },
+      // Nomor 2 (PG) - Argumen Kontra Teks Diskusi
+      {
+        number: 2,
+        type: 'PG',
+        question: STIMULUS_JAM_MALAM + `<p class="font-semibold">Berdasarkan isi teks diskusi tersebut, alasan utama kelompok yang menolak kebijakan jam malam adalah ....</p>`,
+        options: [
+          "Aturan jam malam membuat pelajar kekurangan waktu tidur pada malam hari.",
+          "Pembatasan jam malam secara kaku membatasi ruang gerak positif pelajar di luar rumah.",
+          "Pelajar di bawah usia 18 tahun belum mampu mengatur jadwal belajar mandiri.",
+          "Pengawasan orang tua di rumah dinilai tidak berpengaruh terhadap perilaku remaja."
+        ],
+        correct: 1,
+        explanation: "Disebutkan secara tersurat bahwa kelompok yang menolak berpendapat pembatasan jam malam secara kaku membatasi ruang gerak positif pelajar (bimbel, seni, kegiatan keagamaan)."
+      },
+      // Nomor 3 (PG) - Struktur Teks Diskusi
+      {
+        number: 3,
+        type: 'PG',
+        question: STIMULUS_AI + `<p class="font-semibold">Bukti bahwa bacaan di atas termasuk kategori teks diskusi yang utuh adalah ....</p>`,
+        options: [
+          "Memuat langkah-langkah mengoperasikan aplikasi kecerdasan buatan secara urut.",
+          "Hanya menonjolkan keunggulan teknologi AI bagi dunia pendidikan modern.",
+          "Memiliki struktur lengkap meliputi isu, argumen mendukung (pro), argumen menentang (kontra), dan simpulan.",
+          "Berisi kisah pengalaman pribadi seorang siswa yang berhasil juara berkat AI."
+        ],
+        correct: 2,
+        explanation: "Teks diskusi yang utuh tersusun atas empat bagian lengkap: Isu (Paragraf 1), Argumen Pro (Paragraf 2), Argumen Kontra (Paragraf 3), dan Simpulan/Saran (Paragraf 4)."
+      },
+      // Nomor 4 (PG) - Kebahasaan Teks Diskusi (Konjungsi Penyebaban)
+      {
+        number: 4,
+        type: 'PG',
+        question: STIMULUS_AI + `<p class="font-semibold">Kalimat pada paragraf kedua yang mengandung konjungsi penyebaban (kausalitas) adalah ....</p>`,
+        options: [
+          "Kalimat pertama pada paragraf kesatu.",
+          "Kalimat pertama pada paragraf kedua karena menggunakan konjungsi <em>karena</em>.",
+          "Kalimat pada paragraf ketiga karena menggunakan frasa <em>di sisi lain</em>.",
+          "Kalimat pada paragraf keempat karena diawali frasa <em>dengan demikian</em>."
+        ],
+        correct: 1,
+        explanation: "Konjungsi penyebaban (kausalitas) yang tampak pada paragraf kedua adalah kata <strong>karena</strong> (<em>'...karena teknologi ini mampu menyajikan penjelasan...'</em>)."
+      },
+      // Nomor 5 (PG) - Kebahasaan (Kata Perujukan)
+      {
+        number: 5,
+        type: 'PG',
+        question: STIMULUS_PLASTIK + `<p class="font-semibold">Nomor kalimat pada penggalan teks diskusi di atas yang menggunakan kata perujukan adalah ....</p>`,
+        options: [
+          "Kalimat (1)",
+          "Kalimat (2)",
+          "Kalimat (3)",
+          "Kalimat (4)"
+        ],
+        correct: 1,
+        explanation: "Kalimat (2) menggunakan frasa perujukan <strong>'Berdasarkan data tim adiwiyata sekolah...'</strong> yang merujuk pada sumber data pendukung."
+      },
+      // Nomor 6 (PG) - Struktur Teks Diskusi yang Rumpang
+      {
+        number: 6,
+        type: 'PG',
+        question: STIMULUS_PLASTIK + `<p class="font-semibold">Bagian struktur teks diskusi yang belum tampak (rumpang) pada penggalan teks tersebut adalah ....</p>`,
+        options: [
+          "Isu atau pengenalan masalah",
+          "Argumen mendukung (pro)",
+          "Argumen menentang (kontra)",
+          "Simpulan atau saran jalan tengah"
+        ],
+        correct: 3,
+        explanation: "Kalimat (1)–(2) berisi isu, kalimat (3) argumen pro, dan kalimat (4) argumen kontra. Bagian yang belum ada adalah <strong>simpulan atau saran jalan tengah</strong>."
+      },
+      // Nomor 7 (PG) - Simpulan/Rekomendasi Teks Diskusi
+      {
+        number: 7,
+        type: 'PG',
+        question: STIMULUS_WISATA + `<p class="font-semibold">Kalimat rekomendasi (simpulan) jalan tengah yang paling adil untuk melengkapi akhir teks diskusi tersebut adalah ....</p>`,
+        options: [
+          "Oleh karena itu, sekolah wajib mewajibkan seluruh siswa membayar biaya wisata tanpa pengecualian.",
+          "Dengan demikian, kegiatan wisata edukasi sebaiknya dibatalkan selamanya demi menghindari risiko.",
+          "Sebaiknya sekolah memilih destinasi edukasi terdekat dengan biaya terjangkau serta menyediakan skema subsidi silang bagi siswa kurang mampu.",
+          "Jadi, hanya siswa yang berasal dari keluarga mampu saja yang diperbolehkan mengikuti kegiatan sekolah."
+        ],
+        correct: 2,
+        explanation: "Rekomendasi jalan tengah harus adil dan menjembatani kepentingan edukasi sekaligus meringankan beban biaya orang tua."
+      },
+      // Nomor 8 (PG) - Kebahasaan (Kata Ganti Orang)
+      {
+        number: 8,
+        type: 'PG',
+        question: STIMULUS_WISATA + `<p class="font-semibold">Kata ganti orang (pronomina persona) yang digunakan pada paragraf kedua teks tersebut adalah ....</p>`,
+        options: [
+          "Kami",
+          "Kalian",
+          "Mereka",
+          "Beliau"
+        ],
+        correct: 2,
+        explanation: "Pada kalimat terakhir paragraf kedua terdapat kata ganti orang ketiga jamak <strong>'Mereka'</strong> yang merujuk pada para orang tua."
+      },
+      // Nomor 9 (PG) - Pengembangan Argumen Kontra
+      {
+        number: 9,
+        type: 'PG',
+        question: STIMULUS_PR + `<p class="font-semibold">Kalimat argumen kontra tambahan yang logis dan koheren untuk melengkapi paragraf kedua adalah ....</p>`,
+        options: [
+          "Selain itu, beban tugas rumah yang menumpuk setiap hari berpotensi memicu stres dan menurunkan minat belajar siswa.",
+          "Oleh karena itu, guru sebaiknya menambah jumlah soal PR agar siswa tidak sempat bermain.",
+          "Dengan demikian, nilai rapor siswa akan otomatis meningkat apabila diberi PR setiap hari.",
+          "Bahkan, orang tua sangat terbantu karena anak-anak tidak perlu lagi berinteraksi dengan keluarga."
+        ],
+        correct: 0,
+        explanation: "Paragraf kedua berisi argumen kontra (menolak PR setiap hari), sehingga kalimat lanjutannya harus memperkuat dampak negatif PR berlebihan secara koheren."
+      },
+      // Nomor 10 (PG) - Pokok Pertentangan Teks Diskusi
+      {
+        number: 10,
+        type: 'PG',
+        question: STIMULUS_PR + `<p class="font-semibold">Pokok pertentangan utama yang dibahas penulis dalam teks diskusi tersebut adalah ....</p>`,
+        options: [
+          "Perbedaan jenis mata pelajaran yang paling sulit dikerjakan siswa di rumah.",
+          "Efektivitas pemberian PR setiap hari untuk penguatan materi melawan dampaknya terhadap waktu istirahat siswa.",
+          "Cara orang tua menggantikan peran guru dalam menilai pekerjaan rumah anak.",
+          "Penghapusan seluruh kegiatan belajar mandiri di luar jam pelajaran sekolah."
+        ],
+        correct: 1,
+        explanation: "Pertentangan utama teks adalah antara manfaat PR rutin untuk daya ingat materi (pro) melawan hilangnya waktu istirahat serta sosialisasi anak (kontra)."
+      },
+      // Nomor 11 (PG) - Isi Tersurat Teks Diskusi
+      {
+        number: 11,
+        type: 'PG',
+        question: STIMULUS_THRIFTING + `<p class="font-semibold">Berdasarkan teks tersebut, dampak negatif masuknya pakaian bekas impor ilegal terhadap sektor ekonomi dalam negeri adalah ....</p>`,
+        options: [
+          "Meningkatnya ekspor tekstil nasional ke berbagai negara tetangga.",
+          "Menurunnya omzet produsen garmen dan UMKM lokal hingga 40 persen.",
+          "Bertambahnya lapangan kerja baru bagi penjahit pakaian lokal.",
+          "Menurunnya minat remaja terhadap tren mode luar negeri."
+        ],
+        correct: 1,
+        explanation: "Pada kalimat (2) disebutkan secara tersurat bahwa pakaian bekas impor ilegal mengakibatkan penurunan omzet produsen garmen dan UMKM lokal hingga 40 persen."
+      },
+      // Nomor 12 (PG) - Kebahasaan Teks Diskusi Secara Berurutan
+      {
+        number: 12,
+        type: 'PG',
+        question: STIMULUS_THRIFTING + `<p class="font-semibold">Nomor kalimat pada teks di atas yang memuat <strong>kata perujukan</strong>, <strong>konjungsi penerang</strong>, dan <strong>kata ganti orang</strong> secara berturut-turut adalah ....</p>`,
+        options: [
+          "Kalimat (1), (2), dan (3)",
+          "Kalimat (2), (3), dan (4)",
+          "Kalimat (3), (4), dan (1)",
+          "Kalimat (2), (4), dan (3)"
+        ],
+        correct: 1,
+        explanation: "Kalimat (2) memuat kata perujukan ('Menurut laporan asosiasi...'), kalimat (3) memuat konjungsi penerang ('bahwa'), dan kalimat (4) memuat kata ganti orang ('mereka')."
+      },
+      // Nomor 13 (PG) - Fungsi Paragraf Teks Diskusi
+      {
+        number: 13,
+        type: 'PG',
+        question: STIMULUS_THRIFTING + `<p class="font-semibold">Fungsi bagian kalimat (4) dalam keseluruhan struktur teks diskusi tersebut adalah ....</p>`,
+        options: [
+          "Memperkenalkan topik awal mengenai pengertian thrifting.",
+          "Menyajikan argumen yang mendukung kebebasan impor pakaian bekas.",
+          "Menyampaikan simpulan serta rekomendasi solusi jalan tengah bagi pemerintah dan UMKM.",
+          "Memaparkan data statistik jumlah pembeli pakaian bekas di kalangan pelajar."
+        ],
+        correct: 2,
+        explanation: "Kalimat (4) diawali konjungsi penyimpul 'Oleh karena itu' yang berfungsi merumuskan simpulan dan saran penyelesaian masalah."
+      },
+      // Nomor 14 (PGK) - Gagasan dan Ciri Teks Diskusi
+      {
+        number: 14,
+        type: 'PGK',
+        question: STIMULUS_THRIFTING + `<p class="font-semibold">Pilihlah <strong>dua atau lebih</strong> pernyataan yang tepat mengenai gagasan dan ciri teks diskusi tersebut!</p>`,
+        options: [
+          "Teks menyajikan dua sudut pandang berbeda terkait fenomena thrifting (daya tarik harga vs dampak ekonomi & kesehatan).",
+          "Teks menggunakan konjungsi penyebaban (karena) dan konjungsi penyimpul (oleh karena itu).",
+          "Teks bertujuan mengajak pembaca untuk membeli pakaian bekas impor sebanyak-banyaknya.",
+          "Teks termasuk jenis teks prosedur karena memuat langkah mencuci pakaian bekas."
+        ],
+        correct: [0, 1],
+        explanation: "Pernyataan 1 dan 2 benar: teks memuat dua sudut pandang pro-kontra dan menggunakan kaidah kebahasaan teks diskusi (konjungsi kausalitas dan penyimpul)."
+      },
+      // Nomor 15 (BS) - Evaluasi Informasi Teks Diskusi
+      {
+        number: 15,
+        type: 'BS',
+        question: STIMULUS_THRIFTING + `<p class="font-semibold">Tentukan nilai kebenaran (Benar atau Salah) dari masing-masing pernyataan berikut berdasarkan teks thrifting!</p>`,
+        statements: [
+          "Generasi muda menyukai thrifting karena menawarkan pakaian bermerek dengan harga terjangkau.",
+          "Pakaian bekas impor dijamin selalu steril dan bebas dari risiko penyakit kulit.",
+          "Penulis menyarankan agar pemerintah menertibkan impor ilegal sekaligus membina UMKM lokal."
+        ],
+        correct: [true, false, true],
+        explanation: "(1) Sesuai kalimat 1 (<strong>Benar</strong>). (2) Bertentangan dengan kalimat 3 yang menyebut potensi jamur kulit (<strong>Salah</strong>). (3) Sesuai kalimat 4 (<strong>Benar</strong>)."
+      },
+      // Nomor 16 (PG) - Pesan Utama Teks Diskusi
+      {
+        number: 16,
+        type: 'PG',
+        question: STIMULUS_FULLDAY + `<p class="font-semibold">Pesan utama yang ingin disampaikan penulis melalui teks diskusi tersebut adalah ....</p>`,
+        options: [
+          "Sistem full day school harus segera dihapuskan di seluruh jenjang pendidikan.",
+          "Pelaksanaan full day school perlu diimbangi variasi metode belajar dan waktu istirahat yang proporsional.",
+          "Kegiatan ekstrakurikuler tidak diperlukan apabila jam belajar di kelas sudah panjang.",
+          "Siswa SMP tidak membutuhkan waktu bermain di luar lingkungan sekolah."
+        ],
+        correct: 1,
+        explanation: "Pesan utama penulis terangkum pada paragraf simpulan (Paragraf 4), yakni perlunya pembelajaran variatif dan waktu istirahat proporsional agar siswa tetap bugar."
+      },
+      // Nomor 17 (PG) - Makna Istilah Teknis
+      {
+        number: 17,
+        type: 'PG',
+        question: STIMULUS_FULLDAY + `<p class="font-semibold">Makna istilah <strong>kelelahan mental (<em>burnout</em>)</strong> sesuai konteks bacaan pada paragraf ketiga adalah ....</p>`,
+        options: [
+          "Kondisi kejenuhan dan kelelahan emosional maupun pikiran akibat tekanan aktivitas belajar yang terlalu padat.",
+          "Semangat belajar yang meningkat drastis menjelang ujian akhir semester.",
+          "Gangguan cedera fisik akibat olahraga berat di lapangan sekolah.",
+          "Kebiasaan menunda pengerjaan tugas sekolah hingga larut malam."
+        ],
+        correct: 0,
+        explanation: "Dalam konteks bacaan, <em>burnout</em> merujuk pada kelelahan mental/psikis dan kejenuhan akibat jadwal belajar terlalu padat serta minimnya waktu jeda."
+      },
+      // Nomor 18 (PGK) - Kebahasaan dan Argumen Teks Diskusi
+      {
+        number: 18,
+        type: 'PGK',
+        question: STIMULUS_FULLDAY + `<p class="font-semibold">Pilihlah <strong>dua atau lebih</strong> pernyataan yang sesuai dengan kaidah kebahasaan dan argumen teks tersebut!</p>`,
+        options: [
+          "Paragraf ketiga menggunakan konjungsi pertentangan 'Namun' untuk mengawali argumen kontra.",
+          "Paragraf keempat menggunakan kata saran 'Sebaiknya' untuk menyampaikan rekomendasi.",
+          "Paragraf kedua berisi penolakan keras terhadap kegiatan ekstrakurikuler di sekolah.",
+          "Teks diskusi tersebut tidak memiliki bagian pengenalan isu sama sekali."
+        ],
+        correct: [0, 1],
+        explanation: "Pernyataan 1 ('Namun' pada paragraf 3) dan pernyataan 2 ('Sebaiknya' pada paragraf 4) sesuai dengan teks."
+      },
+      // Nomor 19 (PG) - Pengembangan Argumen Pro
+      {
+        number: 19,
+        type: 'PG',
+        question: STIMULUS_FULLDAY + `<p class="font-semibold">Kalimat argumen pendukung (pro) tambahan yang tepat dan selaras untuk melengkapi paragraf kedua adalah ....</p>`,
+        options: [
+          "Selain itu, waktu pulang yang sore membuat orang tua pekerja merasa lebih tenang karena anak berada dalam pengawasan sekolah.",
+          "Akan tetapi, banyak siswa mengeluh kelelahan saat tiba di rumah pada sore hari.",
+          "Oleh sebab itu, jam pelajaran sebaiknya dipangkas menjadi tiga jam setiap hari.",
+          "Sebaliknya, biaya uang saku siswa menjadi membengkak selama berada di sekolah."
+        ],
+        correct: 0,
+        explanation: "Paragraf kedua memuat argumen pendukung (pro), sehingga kalimat tambahannya harus menyajikan manfaat positif tambahan dari <em>full day school</em>."
+      },
+      // Nomor 20 (BS) - Struktur dan Kebahasaan Teks Diskusi
+      {
+        number: 20,
+        type: 'BS',
+        question: STIMULUS_FULLDAY + `<p class="font-semibold">Tentukan Benar atau Salah untuk ketiga pernyataan terkait struktur dan kebahasaan teks diskusi di atas!</p>`,
+        statements: [
+          "Paragraf pertama berfungsi sebagai pendahuluan yang memperkenalkan isu pro dan kontra full day school.",
+          "Isi paragraf ketiga menyatakan bahwa jadwal belajar yang padat selalu membuat siswa lebih bahagia.",
+          "Kata 'Sebaiknya' pada paragraf keempat merupakan penanda kalimat saran/rekomendasi."
+        ],
+        correct: [true, false, true],
+        explanation: "(1) Paragraf 1 adalah isu (<strong>Benar</strong>). (2) Paragraf 3 justru menyebut risiko kelelahan mental/burnout (<strong>Salah</strong>). (3) 'Sebaiknya' adalah kata saran (<strong>Benar</strong>)."
+      },
+      // Nomor 21 (PG) - Struktur Pantun (Sampiran dan Isi)
+      {
+        number: 21,
+        type: 'PG',
+        question: STIMULUS_PANTUN_21_23 + `<p class="font-semibold">Letak baris yang mengandung pesan utama (isi) pada Pantun 1 dan Pantun 2 secara berturut-turut adalah ....</p>`,
+        options: [
+          "Baris ke-1 dan ke-2 pada Pantun 1, serta baris ke-1 dan ke-2 pada Pantun 2.",
+          "Baris ke-3 dan ke-4 pada Pantun 1, serta baris ke-3 dan ke-4 pada Pantun 2.",
+          "Baris ke-1 dan ke-3 pada Pantun 1, serta baris ke-2 dan ke-4 pada Pantun 2.",
+          "Semua baris pada kedua pantun tersebut merupakan bagian isi."
+        ],
+        correct: 1,
+        explanation: "Dalam struktur pantun tradisional, baris ke-1 dan ke-2 adalah sampiran, sedangkan pesan utama (isi) selalu terletak pada <strong>baris ke-3 dan ke-4</strong>."
+      },
+      // Nomor 22 (PG) - Jenis-jenis Pantun
+      {
+        number: 22,
+        type: 'PG',
+        question: STIMULUS_PANTUN_21_23 + `<p class="font-semibold">Perbedaan jenis antara Pantun 1 dan Pantun 2 berdasarkan kandungan isinya adalah ....</p>`,
+        options: [
+          "Pantun 1 adalah pantun teka-teki, sedangkan Pantun 2 adalah pantun jenaka.",
+          "Pantun 1 bertema nasihat belajar/pendidikan, sedangkan Pantun 2 bertema motivasi pantang menyerah.",
+          "Pantun 1 termasuk pantun agama, sedangkan Pantun 2 termasuk pantun adat.",
+          "Pantun 1 berisi sindiran halus, sedangkan Pantun 2 berisi tebakan benda."
+        ],
+        correct: 1,
+        explanation: "Pantun 1 mengajak rajin belajar agar pintar (nasihat pendidikan), sedangkan Pantun 2 memberi semangat agar tidak menyerah menghadapi rintangan (motivasi)."
+      },
+      // Nomor 23 (PGK) - Syarat-syarat Pantun
+      {
+        number: 23,
+        type: 'PGK',
+        question: STIMULUS_PANTUN_21_23 + `<p class="font-semibold">Pilihlah <strong>dua atau lebih</strong> pernyataan yang tepat mengenai kesesuaian kedua pantun tersebut dengan syarat pantun tradisional!</p>`,
+        options: [
+          "Setiap bait terdiri atas empat larik (baris).",
+          "Memiliki pola rima silang a-b-a-b pada akhir setiap lariknya.",
+          "Baris pertama dan kedua merupakan sampiran, sedangkan baris ketiga dan keempat adalah isi.",
+          "Semua barisnya merupakan isi tanpa disertai sampiran."
+        ],
+        correct: [0, 1, 2],
+        explanation: "Syarat pantun tradisional meliputi: 4 baris sebait, berima silang a-b-a-b (Blitar-kali-pintar-hari; melati-nampan-berganti-harapan), serta memiliki sampiran (baris 1-2) dan isi (baris 3-4)."
+      },
+      // Nomor 24 (PG) - Idiom dalam Pantun
+      {
+        number: 24,
+        type: 'PG',
+        question: `
+          <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4 mb-4 text-sm italic leading-relaxed text-slate-800">
+            Buah duku buah rambutan,<br>
+            Dibawa paman dari seberang.<br>
+            Janganlah engkau bersikap <strong>tinggi hati</strong>,<br>
+            Agar hidupmu disayang banyak orang.
+          </div>
+          <p class="font-semibold">Makna ungkapan (idiom) <strong>tinggi hati</strong> pada larik ketiga pantun nasihat tersebut adalah ....</p>
+        `,
+        options: [
+          "Sombong atau angkuh",
+          "Rendah hati dan pemaaf",
+          "Sangat cerdas dan teliti",
+          "Mudah tersinggung dan pemarah"
+        ],
+        correct: 0,
+        explanation: "Ungkapan <strong>tinggi hati</strong> bermakna sombong, congkak, atau angkuh (lawan dari rendah hati)."
+      },
+      // Nomor 25 (PG) - Kata Baku dalam Pantun
+      {
+        number: 25,
+        type: 'PG',
+        question: `
+          <div class="bg-slate-50 border-l-4 border-blue-600 p-4 rounded-r-xl mb-4 text-sm space-y-2">
+            <p>Panitia lomba literasi sekolah menyusun pantun pembuka acara resmi sebagai berikut:</p>
+            <p class="italic text-slate-800">
+              Pergi ke <strong>apotik</strong> membeli obat,<br>
+              Singgah sebentar membeli talas.<br>
+              Mari berkarya penuh semangat,<br>
+              Tingkatkan <strong>kwalitas</strong> literasi kelas.
+            </p>
+          </div>
+          <p class="font-semibold">Perbaikan penulisan kata tidak baku yang dicetak tebal agar menjadi kata baku sesuai KBBI adalah ....</p>
+        `,
+        options: [
+          "apotek dan kualitas",
+          "apotik dan kualitas",
+          "apotek dan kwalitas",
+          "apothek dan kualitet"
+        ],
+        correct: 0,
+        explanation: "Menurut Kamus Besar Bahasa Indonesia (KBBI), bentuk baku dari <em>apotik</em> adalah <strong>apotek</strong>, dan bentuk baku dari <em>kwalitas</em> adalah <strong>kualitas</strong>."
+      },
+      // Nomor 26 (PG) - Jenis Pantun (Jenaka dan Teka-teki)
+      {
+        number: 26,
+        type: 'PG',
+        question: STIMULUS_PANTUN_26_28 + `<p class="font-semibold">Jenis Pantun A dan Pantun B secara berurutan adalah ....</p>`,
+        options: [
+          "Pantun nasihat dan pantun agama",
+          "Pantun jenaka dan pantun teka-teki",
+          "Pantun teka-teki dan pantun jenaka",
+          "Pantun kepahlawanan dan pantun adat"
+        ],
+        correct: 1,
+        explanation: "Pantun A berisi kelucuan (kucing memakai anting) sehingga termasuk <strong>pantun jenaka</strong>, sedangkan Pantun B berisi pertanyaan tebakan ('Binatang apa tanduk di hidungnya?') sehingga termasuk <strong>pantun teka-teki</strong>."
+      },
+      // Nomor 27 (PG) - Fungsi Sosial Pantun Jenaka
+      {
+        number: 27,
+        type: 'PG',
+        question: STIMULUS_PANTUN_26_28 + `<p class="font-semibold">Fungsi utama Pantun A dalam interaksi sosial sehari-hari adalah ....</p>`,
+        options: [
+          "Menyampaikan aturan hukum adat yang mengikat masyarakat.",
+          "Menghibur pendengar dan mencairkan suasana pergaulan agar akrab.",
+          "Menguji kecerdasan logika pendengar melalui pertanyaan berhadiah.",
+          "Menyampaikan duka cita kepada keluarga yang sedang berduka."
+        ],
+        correct: 1,
+        explanation: "Pantun jenaka berfungsi sebagai sarana hiburan untuk mengundang tawa serta mencairkan suasana dalam pergaulan."
+      },
+      // Nomor 28 (BS) - Rima, Jawaban Teka-teki, dan Struktur Pantun
+      {
+        number: 28,
+        type: 'BS',
+        question: STIMULUS_PANTUN_26_28 + `<p class="font-semibold">Tentukan Benar atau Salah untuk pernyataan terkait rima, jawaban teka-teki, dan struktur pada Pantun A dan Pantun B!</p>`,
+        statements: [
+          "Pantun B memiliki pola rima silang a-b-a-b (kedai - laksa - pandai - hidungnya).",
+          "Jawaban yang tepat untuk teka-teki pada larik keempat Pantun B adalah hewan badak.",
+          "Larik pertama dan kedua pada Pantun A berfungsi sebagai isi utama pantun."
+        ],
+        correct: [true, true, false],
+        explanation: "(1) Rima Pantun B berpola a-b-a-b (<strong>Benar</strong>). (2) Hewan yang memiliki cula/tanduk di atas hidungnya adalah badak (<strong>Benar</strong>). (3) Larik 1-2 adalah sampiran, bukan isi (<strong>Salah</strong>)."
+      },
+      // Nomor 29 (PG) - Fungsi Pantun dalam Pidato
+      {
+        number: 29,
+        type: 'PG',
+        question: STIMULUS_PIDATO_29_30 + `<p class="font-semibold">Berdasarkan bacaan dan contoh pantun dalam pidato tersebut, fungsi pantun yang paling menonjol adalah ....</p>`,
+        options: [
+          "Sebagai sarana kritik sosial dan ajakan menjaga lingkungan secara santun tanpa menyinggung pendengar.",
+          "Sebagai pengganti seluruh isi pokok pidato resmi kenegaraan.",
+          "Sebagai sarana menyindir pihak tertentu secara kasar di depan umum.",
+          "Sebagai syarat wajib agar pidato mendapatkan penilaian akademik."
+        ],
+        correct: 0,
+        explanation: "Sesuai bacaan dan isi pantun ajakan tidak membuang sampah sembarangan, pantun berfungsi menyampaikan pesan/kritik sosial secara santun."
+      },
+      // Nomor 30 (PGK) - Peran Pantun dalam Budaya
+      {
+        number: 30,
+        type: 'PGK',
+        question: STIMULUS_PIDATO_29_30 + `<p class="font-semibold">Pilihlah <strong>dua atau lebih</strong> pernyataan yang tepat mengenai peran dan fungsi pantun dalam kehidupan masyarakat berdasarkan bacaan!</p>`,
+        options: [
+          "Menjadi pembuka maupun penutup pidato resmi dan musyawarah adat.",
+          "Menyampaikan nasihat, ajakan gotong royong, dan kritik sosial melalui bahasa kiasan yang halus.",
+          "Berfungsi sebagai media hiburan lisan dalam tradisi masyarakat Nusantara.",
+          "Hanya boleh diucapkan oleh kepala daerah dalam upacara kenegaraan."
+        ],
+        correct: [0, 1, 2],
+        explanation: "Ketiga pernyataan pertama disebutkan secara jelas dalam bacaan sebagai fungsi sosial dan budaya pantun di masyarakat."
+      },
+      // Nomor 31 (PG) - Menulis Pantun Sesuai Tema
+      {
+        number: 31,
+        type: 'PG',
+        question: `
+          <p class="mb-3">Dalam rangka memperingati Hari Ibu, siswa kelas IX ditugaskan menulis sebait pantun bertema <strong>cinta kasih terhadap orang tua</strong>. Bait pantun berikut yang paling tepat dari segi struktur, rima, dan kesesuaian tema adalah ....</p>
+        `,
+        options: [
+          "Pagi hari membeli jamu,<br>Jamu diminum terasa hangat.<br>Terima kasih atas jasamu Ibu,<br>Kasih sayangmu tiada pernah tamat.",
+          "Jalan-jalan ke Kota Medan,<br>Membeli ulos berwarna merah.<br>Jangan suka menunda pekerjaan,<br>Agar guru tidak menjadi marah.",
+          "Burung nuri terbang melayang,<br>Hinggap sebentar di pohon jati.<br>Ibu adalah sosok penyayang,<br>Selalu sabar membimbing buah hati.",
+          "Air laut terasa asin,<br>Ikan berenang di dalam kaca.<br>Marilah kita hidup disiplin,<br>Rajin menulis serta membaca."
+        ],
+        correct: 2,
+        explanation: "Opsi C memenuhi struktur sampiran-isi, berima silang tepat (melayang-jati-penyayang-hati / a-b-a-b), dan isinya bertema kasih sayang ibu. (Opsi A kurang tepat rima baris 1 & 3: jamu vs Ibu)."
+      },
+      // Nomor 32 (PG) - Jenis-jenis Puisi Rakyat
+      {
+        number: 32,
+        type: 'PG',
+        question: STIMULUS_PUISI_32_35 + `<p class="font-semibold">Identitas jenis puisi rakyat Teks 1, Teks 2, dan Teks 3 secara berturut-turut adalah ....</p>`,
+        options: [
+          "Syair, pantun, dan gurindam",
+          "Pantun, syair, dan gurindam",
+          "Gurindam, pantun, dan syair",
+          "Pantun, gurindam, dan syair"
+        ],
+        correct: 1,
+        explanation: "Teks 1 memiliki sampiran-isi 4 baris (<strong>Pantun</strong>); Teks 2 berisi 4 baris yang seluruhnya isi nasihat berima a-a-a-a (<strong>Syair</strong>); Teks 3 terdiri dari 2 baris hubungan syarat-akibat (<strong>Gurindam</strong>)."
+      },
+      // Nomor 33 (PG) - Perbedaan Pantun dan Syair
+      {
+        number: 33,
+        type: 'PG',
+        question: STIMULUS_PUISI_32_35 + `<p class="font-semibold">Perbedaan mendasar antara Teks 1 (pantun) dan Teks 2 (syair) terletak pada ....</p>`,
+        options: [
+          "Jumlah baris dalam setiap baitnya.",
+          "Keberadaan sampiran pada dua larik awal serta pola rima akhirnya (a-b-a-b dan a-a-a-a).",
+          "Penggunaan bahasa Indonesia dalam menyampaikan pesan.",
+          "Jumlah kata pada baris ketiga dan keempat."
+        ],
+        correct: 1,
+        explanation: "Pantun memiliki sampiran (larik 1-2) dan isi (larik 3-4) berima a-b-a-b, sedangkan syair tidak memiliki sampiran (semua larik adalah isi) dan berima a-a-a-a."
+      },
+      // Nomor 34 (PGK) - Perbandingan Gurindam dan Pantun
+      {
+        number: 34,
+        type: 'PGK',
+        question: STIMULUS_PUISI_32_35 + `<p class="font-semibold">Pilihlah <strong>dua atau lebih</strong> pernyataan yang benar saat membandingkan Teks 3 (gurindam) dengan Teks 1 (pantun)!</p>`,
+        options: [
+          "Teks 3 terdiri atas dua larik dalam satu bait, sedangkan Teks 1 terdiri atas empat larik.",
+          "Teks 3 berpola rima a-a (lidah - faedah), sedangkan Teks 1 berpola rima silang.",
+          "Hubungan antarlarik pada Teks 3 bersifat sebab-akibat (syarat dan jawaban), sedangkan Teks 1 memiliki sampiran dan isi.",
+          "Teks 3 dan Teks 1 sama-sama memiliki dua baris sampiran di awal bait."
+        ],
+        correct: [0, 1, 2],
+        explanation: "Pernyataan 1, 2, dan 3 tepat menjelaskan ciri pembeda antara gurindam (2 baris, rima a-a, syarat-akibat) dengan pantun (4 baris, rima a-b-a-b, sampiran-isi)."
+      },
+      // Nomor 35 (BS) - Fungsi dan Struktur Puisi Rakyat
+      {
+        number: 35,
+        type: 'BS',
+        question: STIMULUS_PUISI_32_35 + `<p class="font-semibold">Tentukan Benar atau Salah untuk ketiga pernyataan terkait fungsi nasihat, keterikatan baris syair, dan struktur gurindam berikut!</p>`,
+        statements: [
+          "Ketiga jenis puisi rakyat (pantun, syair, dan gurindam) dapat digunakan untuk menyampaikan nasihat moral.",
+          "Setiap baris dalam satu bait syair (Teks 2) saling berkaitan membentuk rangkaian makna yang utuh.",
+          "Gurindam (Teks 3) wajib terdiri atas empat baris yang bersajak silang a-b-a-b."
+        ],
+        correct: [true, true, false],
+        explanation: "(1) Ketiganya berfungsi mendidik/memberi nasihat (<strong>Benar</strong>). (2) Semua larik syair merupakan rangkaian isi yang utuh (<strong>Benar</strong>). (3) Gurindam terdiri atas 2 baris berima a-a (<strong>Salah</strong>)."
+      },
+      // Nomor 36 (PG) - Menyunting Rima Pantun
+      {
+        number: 36,
+        type: 'PG',
+        question: STIMULUS_DRAF_36_38 + `<p class="font-semibold">Kelemahan utama pada rima akhir draf pantun yang ditulis ketua kelas IX-G tersebut adalah ....</p>`,
+        options: [
+          "Larik (1) dan (3) sudah berima -an, tetapi larik (2) (-an) dan larik (4) (-an) berpola a-a-a-a sehingga tidak berima silang a-b-a-b.",
+          "Jumlah baris pada draf pantun tersebut terlalu banyak sehingga menyerupai syair.",
+          "Larik pertama dan kedua sudah berisi nasihat langsung kepada warga kelas.",
+          "Tidak terdapat satu pun kata yang memiliki persamaan bunyi vokal."
+        ],
+        correct: 0,
+        explanation: "Akhiran bunyi keempat baris adalah <em>taman (-an), dahan (-an), ruangan (-an), nyaman (-an)</em> sehingga berpola a-a-a-a, padahal pantun wajib berima silang a-b-a-b."
+      },
+      // Nomor 37 (PG) - Perbaikan Larik Isi Pantun
+      {
+        number: 37,
+        type: 'PG',
+        question: STIMULUS_DRAF_36_38 + `<p class="font-semibold">Apabila larik kedua diubah menjadi <em>'Melihat kupu hinggap di melati'</em>, perbaikan larik keempat yang paling tepat agar pantun menjadi padu dan berima benar adalah ....</p>`,
+        options: [
+          "Agar belajar selalu senang",
+          "Belajar tenang sepenuh hati",
+          "Supaya kelas bersih berseri",
+          "Jangan membuang sampah di laci"
+        ],
+        correct: 1,
+        explanation: "Larik (2) berakhiran bunyi <em>-ti</em> (melati), maka larik (4) harus berakhiran <em>-ti</em> serta padu dengan larik (3) ('Mari jaga kebersihan ruangan / Belajar tenang sepenuh hati')."
+      },
+      // Nomor 38 (PG) - Fungsi Persuasif Pantun
+      {
+        number: 38,
+        type: 'PG',
+        question: STIMULUS_DRAF_36_38 + `<p class="font-semibold">Berdasarkan ilustrasi situasi di kelas IX-G tersebut, fungsi penggunaan pantun di mading kelas adalah sebagai ....</p>`,
+        options: [
+          "Sarana komunikasi persuasif untuk mengajak teman-teman disiplin dan menjaga kebersihan secara halus.",
+          "Media pengumuman nilai ulangan harian siswa yang mendapat nilai rendah.",
+          "Sarana memberikan hukuman tertulis bagi siswa yang datang terlambat.",
+          "Hiasan dinding semata tanpa pesan moral yang ingin disampaikan."
+        ],
+        correct: 0,
+        explanation: "Ketua kelas menulis pantun untuk mengajak teman-temannya menjaga kebersihan dan kedisiplinan secara halus dan menarik (komunikasi persuasif)."
+      },
+      // Nomor 39 (PG) - Struktur Pantun dan Gurindam
+      {
+        number: 39,
+        type: 'PG',
+        question: STIMULUS_PUISI_39_40 + `<p class="font-semibold">Pernyataan perbandingan struktur pembentukan bait yang paling tepat antara Puisi X dan Puisi Y adalah ....</p>`,
+        options: [
+          "Puisi X dibentuk oleh empat larik berpasangan sampiran-isi, sedangkan Puisi Y dibentuk oleh dua larik berpasangan syarat-akibat.",
+          "Puisi X dan Puisi Y sama-sama tidak memiliki keterikatan rima akhir.",
+          "Puisi X seluruh lariknya merupakan isi, sedangkan Puisi Y memiliki dua larik sampiran.",
+          "Puisi X terdiri atas dua bait terpisah, sedangkan Puisi Y terdiri atas satu kalimat tunggal."
+        ],
+        correct: 0,
+        explanation: "Puisi X adalah pantun (4 larik: 2 sampiran + 2 isi), sedangkan Puisi Y adalah gurindam (2 larik: larik 1 syarat/sebab dan larik 2 akibat/jawaban)."
+      },
+      // Nomor 40 (BS) - Makna dan Kaidah Suku Kata Puisi Rakyat
+      {
+        number: 40,
+        type: 'BS',
+        question: STIMULUS_PUISI_39_40 + `<p class="font-semibold">Tentukan Benar atau Salah untuk ketiga pernyataan terkait jenis puisi, makna tersirat gurindam, dan jumlah suku kata pada Puisi X dan Puisi Y!</p>`,
+        statements: [
+          "Puisi X tergolong pantun nasihat, sedangkan Puisi Y tergolong gurindam.",
+          "Makna tersirat Puisi Y adalah agama merupakan pedoman utama yang memuliakan derajat manusia dalam hidup.",
+          "Setiap larik pada Puisi X memenuhi kaidah jumlah suku kata pantun tradisional, yakni berkisar antara 8 hingga 12 suku kata."
+        ],
+        correct: [true, true, true],
+        explanation: "(1) Puisi X pantun nasihat, Puisi Y gurindam (<strong>Benar</strong>). (2) Gurindam tersebut menekankan pentingnya berpegang pada agama (<strong>Benar</strong>). (3) Jumlah suku kata Puisi X: 10, 10, 11, 10 suku kata — berada pada rentang 8–12 suku kata (<strong>Benar</strong>)."
+      }
+    ];
+
+    /* ======================================================================= */
+    /* STATE APLIKASI UJIAN                                                    */
+    /* ======================================================================= */
+    const TOTAL_DURATION_SECONDS = 75 * 60; // 75 Menit = 4500 detik
+    const MAX_VIOLATIONS = 5;
+
+    let examState = {
+      isActive: false,
+      studentName: "PESERTA PSAS KELAS IX",
+      studentCode: "9G / ABSEN 01",
+      currentIndex: 0,
+      remainingSeconds: TOTAL_DURATION_SECONDS,
+      timerInterval: null,
+      fontSize: 'base',
+      answers: {}, // Menyimpan jawaban user per index soal
+      doubts: {},  // Menyimpan status ragu-ragu (true/false)
+      violations: 0,
+      violationLogs: [],
+      isOverlayOpen: false,
+      lastViolationTime: 0,
+      lastSummaryText: ""
+    };
+
+    /* ======================================================================= */
+    /* AUDIO BEEP PERINGATAN (WEB AUDIO API TANPA FILE EKSTERNAL)              */
+    /* ======================================================================= */
+    function playWarningBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(620, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(340, ctx.currentTime + 0.35);
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.36);
+      } catch (e) {
+        // Abaikan jika browser memblokir audio sebelum interaksi
+      }
+    }
+
+    /* ======================================================================= */
+    /* MULAI UJIAN & AKTIFKAN MODE TERKUNCI (FULLSCREEN + ANTI-CHEAT)          */
+    /* ======================================================================= */
+    document.getElementById('start-exam-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('input-nama').value.trim();
+      const classInput = document.getElementById('input-kode').value.trim();
+      if (nameInput) {
+        examState.studentName = nameInput.toUpperCase();
+      }
+      if (classInput) {
+        examState.studentCode = classInput.toUpperCase();
+      }
+      document.getElementById('header-student-name').textContent = `${examState.studentName} (${examState.studentCode})`;
+
+      // Aktifkan state ujian
+      examState.isActive = true;
+      document.body.classList.add('exam-locked');
+      document.getElementById('security-badge').classList.remove('hidden');
+      document.getElementById('security-badge').classList.add('flex');
+
+      // Pindah tampilan ke halaman ujian
+      document.getElementById('view-login').classList.add('hidden');
+      document.getElementById('view-exam').classList.remove('hidden');
+
+      // Minta Fullscreen API
+      requestExamFullscreen();
+
+      // Kunci tombol Back Browser
+      history.pushState(null, null, location.href);
+      window.addEventListener('popstate', handleBackButtonTrap);
+
+      // Mulai timer 75 menit
+      startExamTimer();
+
+      // Render soal pertama & drawer
+      renderQuestion(0);
+      renderDrawerGrid();
+    });
+
+    function requestExamFullscreen() {
+      const elem = document.documentElement;
+      try {
+        if (elem.requestFullscreen) {
+          elem.requestFullscreen().catch(() => {});
+        } else if (elem.webkitRequestFullscreen) {
+          elem.webkitRequestFullscreen();
+        } else if (elem.msRequestFullscreen) {
+          elem.msRequestFullscreen();
+        }
+      } catch (err) {
+        // Fallback jika iframe membatasi fullscreen
+      }
+    }
+
+    function resumeFullscreenLock() {
+      examState.isOverlayOpen = false;
+      const overlay = document.getElementById('lockdown-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+      requestExamFullscreen();
+    }
+
+    /* ======================================================================= */
+    /* DETEKSI PELANGGARAN KEAMANAN (KELUAR FULLSCREEN, PINDAH TAB, SHORTCUT)  */
+    /* ======================================================================= */
+    function triggerSecurityViolation(reasonText) {
+      if (!examState.isActive || examState.isOverlayOpen) return;
+
+      // Cooldown 1.5 detik agar sentuhan layar HP tidak memicu pelanggaran ganda
+      const now = Date.now();
+      if (now - examState.lastViolationTime < 1500) return;
+      examState.lastViolationTime = now;
+
+      examState.violations += 1;
+      examState.isOverlayOpen = true;
+      playWarningBeep();
+
+      const nowStr = new Date().toLocaleTimeString('id-ID');
+      examState.violationLogs.push(`[${nowStr}] ${reasonText}`);
+
+      // Jika melebihi batas maksimal pelanggaran, otomatis kumpulkan ujian
+      if (examState.violations >= MAX_VIOLATIONS) {
+        examState.isOverlayOpen = false;
+        finishExam('violation');
+        return;
+      }
+
+      document.getElementById('lockdown-reason').textContent = reasonText;
+      document.getElementById('violation-counter-text').textContent = `${examState.violations} / ${MAX_VIOLATIONS}`;
+
+      const overlay = document.getElementById('lockdown-overlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    // 1. Deteksi keluar dari mode Layar Penuh (Fullscreen)
+    document.addEventListener('fullscreenchange', () => {
+      if (examState.isActive && !document.fullscreenElement) {
+        triggerSecurityViolation("Anda terdeteksi keluar dari Mode Layar Penuh (Fullscreen). Tekan tombol di bawah untuk kembali melanjutkan ujian.");
+      }
+    });
+
+    // 2. Deteksi berpindah tab atau minimize browser
+    document.addEventListener('visibilitychange', () => {
+      if (examState.isActive && document.hidden) {
+        triggerSecurityViolation("Anda terdeteksi berpindah tab atau meninggalkan jendela browser ujian!");
+      }
+    });
+
+    // 3. Deteksi jendela kehilangan fokus (Alt+Tab / klik aplikasi lain)
+    window.addEventListener('blur', () => {
+      if (examState.isActive) {
+        triggerSecurityViolation("Jendela aplikasi ujian kehilangan fokus. Dilarang membuka aplikasi lain selama ujian berlangsung!");
+      }
+    });
+
+    // 4. Blokir tombol Back browser
+    function handleBackButtonTrap() {
+      if (examState.isActive) {
+        history.pushState(null, null, location.href);
+        triggerSecurityViolation("Tombol Kembali (Back) browser dinonaktifkan selama ujian berlangsung.");
+      }
+    }
+
+    // 5. Blokir klik kanan (Context Menu)
+    document.addEventListener('contextmenu', (e) => {
+      if (examState.isActive) {
+        e.preventDefault();
+      }
+    });
+
+    // 6. Blokir pintasan keyboard berbahaya (F12, Ctrl+C/V/U/S/P, Alt, ESC)
+    document.addEventListener('keydown', (e) => {
+      if (!examState.isActive) return;
+
+      const forbiddenCtrl = ['c', 'v', 'x', 'u', 's', 'p', 'a', 'f', 'g', 'h', 'j', 'r'];
+      if ((e.ctrlKey || e.metaKey) && forbiddenCtrl.includes(e.key.toLowerCase())) {
+        e.preventDefault();
+        triggerSecurityViolation(`Pintasan keyboard (${e.key.toUpperCase()}) diblokir demi keamanan ujian.`);
+      }
+      if (e.key === 'F12' || e.key === 'PrintScreen' || (e.ctrlKey && e.shiftKey && ['I', 'J', 'C'].includes(e.key.toUpperCase()))) {
+        e.preventDefault();
+        triggerSecurityViolation("Akses Developer Tools / Screenshot diblokir selama ujian berlangsung.");
+      }
+    });
+
+    // 7. Peringatan browser sebelum reload / tutup tab
+    window.addEventListener('beforeunload', (e) => {
+      if (examState.isActive) {
+        e.preventDefault();
+        e.returnValue = 'Ujian sedang berlangsung! Anda tidak diperbolehkan keluar dari halaman ini.';
+        return e.returnValue;
+      }
+    });
+
+    /* ======================================================================= */
+    /* TIMER COUNTDOWN 75 MENIT                                                */
+    /* ======================================================================= */
+    function startExamTimer() {
+      updateTimerDisplay();
+      examState.timerInterval = setInterval(() => {
+        if (!examState.isActive) return;
+        examState.remainingSeconds -= 1;
+        updateTimerDisplay();
+
+        if (examState.remainingSeconds <= 0) {
+          clearInterval(examState.timerInterval);
+          finishExam('timeout');
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(examState.remainingSeconds / 60);
+      const secs = examState.remainingSeconds % 60;
+      const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      const displayEl = document.getElementById('timer-display');
+      const boxEl = document.getElementById('timer-container');
+
+      displayEl.textContent = formatted;
+
+      // Peringatan visual merah saat waktu kurang dari 5 menit (300 detik)
+      if (examState.remainingSeconds <= 300) {
+        boxEl.classList.remove('bg-slate-900');
+        boxEl.classList.add('timer-urgent');
+      }
+    }
+
+    /* ======================================================================= */
+    /* RENDER SOAL & INTERAKSI JAWABAN (PG, PGK, BENAR/SALAH)                  */
+    /* ======================================================================= */
+    function setFontSize(size) {
+      examState.fontSize = size;
+      const area = document.getElementById('question-content-area');
+      area.classList.remove('text-sm', 'text-base', 'text-lg');
+      area.classList.add(`text-${size}`);
+
+      ['sm', 'base', 'lg'].forEach(s => {
+        const btn = document.getElementById(`font-btn-${s}`);
+        if (s === size) {
+          btn.classList.add('bg-white', 'text-blue-700', 'shadow-sm');
+          btn.classList.remove('text-slate-600');
+        } else {
+          btn.classList.remove('bg-white', 'text-blue-700', 'shadow-sm');
+          btn.classList.add('text-slate-600');
+        }
+      });
+    }
+
+    function renderQuestion(idx) {
+      examState.currentIndex = idx;
+      const q = QUESTIONS[idx];
+
+      // Update Header Info
+      document.getElementById('current-q-number').textContent = q.number;
+      const typeLabelMap = {
+        'PG': 'Pilihan Ganda',
+        'PGK': 'Pilihan Ganda Kompleks',
+        'BS': 'Benar / Salah'
+      };
+      document.getElementById('current-q-type').textContent = typeLabelMap[q.type] || 'Pilihan Ganda';
+
+      // Build HTML Soal + Opsi
+      let html = `<div class="mb-6">${q.question}</div>`;
+
+      if (q.type === 'PG') {
+        const letters = ['A', 'B', 'C', 'D'];
+        const selected = examState.answers[idx];
+        html += `<div class="space-y-3">`;
+        q.options.forEach((opt, optIdx) => {
+          const isChecked = selected === optIdx;
+          html += `
+            <label onclick="selectPG(${idx}, ${optIdx})"
+              class="flex items-center gap-3.5 p-3.5 rounded-xl border-2 cursor-pointer transition ${isChecked ? 'border-blue-600 bg-blue-50/70' : 'border-slate-200 hover:border-blue-300 hover:bg-slate-50'}">
+              <span class="w-8 h-8 rounded-full flex items-center justify-center font-extrabold text-sm shrink-0 transition ${isChecked ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-700 border border-slate-300'}">
+                ${letters[optIdx]}
+              </span>
+              <span class="font-medium text-slate-800">${opt}</span>
+            </label>
+          `;
+        });
+        html += `</div>`;
+      } else if (q.type === 'PGK') {
+        const selectedArr = Array.isArray(examState.answers[idx]) ? examState.answers[idx] : [];
+        html += `<div class="space-y-3">`;
+        q.options.forEach((opt, optIdx) => {
+          const isChecked = selectedArr.includes(optIdx);
+          html += `
+            <label onclick="togglePGK(${idx}, ${optIdx})"
+              class="flex items-center gap-3.5 p-3.5 rounded-xl border-2 cursor-pointer transition ${isChecked ? 'border-blue-600 bg-blue-50/70' : 'border-slate-200 hover:border-blue-300 hover:bg-slate-50'}">
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center font-extrabold text-sm shrink-0 transition ${isChecked ? 'bg-blue-700 text-white' : 'bg-white text-transparent border-2 border-slate-300'}">
+                ✓
+              </span>
+              <span class="font-medium text-slate-800">${opt}</span>
+            </label>
+          `;
+        });
+        html += `</div>`;
+      } else if (q.type === 'BS') {
+        const currentAns = Array.isArray(examState.answers[idx]) ? examState.answers[idx] : new Array(q.statements.length).fill(null);
+        html += `
+          <div class="overflow-x-auto rounded-xl border border-slate-300">
+            <table class="w-full border-collapse text-left">
+              <thead class="bg-slate-100 text-slate-800 text-xs sm:text-sm font-bold">
+                <tr>
+                  <th class="border-b border-r border-slate-300 px-4 py-3">Pernyataan</th>
+                  <th class="border-b border-r border-slate-300 px-4 py-3 text-center w-24">Benar</th>
+                  <th class="border-b border-slate-300 px-4 py-3 text-center w-24">Salah</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+        `;
+        q.statements.forEach((stmt, sIdx) => {
+          const val = currentAns[sIdx];
+          html += `
+            <tr class="hover:bg-slate-50">
+              <td class="border-r border-slate-300 px-4 py-3 font-medium text-slate-800">${stmt}</td>
+              <td class="border-r border-slate-300 px-4 py-3 text-center">
+                <button type="button" onclick="selectBS(${idx}, ${sIdx}, true)"
+                  class="w-7 h-7 rounded-full border-2 inline-flex items-center justify-center transition ${val === true ? 'border-blue-700 bg-blue-700 text-white' : 'border-slate-400 bg-white hover:border-blue-500'}">
+                  ${val === true ? '<span class="w-2.5 h-2.5 rounded-full bg-white"></span>' : ''}
+                </button>
+              </td>
+              <td class="px-4 py-3 text-center">
+                <button type="button" onclick="selectBS(${idx}, ${sIdx}, false)"
+                  class="w-7 h-7 rounded-full border-2 inline-flex items-center justify-center transition ${val === false ? 'border-blue-700 bg-blue-700 text-white' : 'border-slate-400 bg-white hover:border-blue-500'}">
+                  ${val === false ? '<span class="w-2.5 h-2.5 rounded-full bg-white"></span>' : ''}
+                </button>
+              </td>
+            </tr>
+          `;
+        });
+        html += `</tbody></table></div>`;
+      }
+
+      document.getElementById('question-content-area').innerHTML = html;
+
+      // Update tombol navigasi bawah
+      document.getElementById('btn-prev').disabled = idx === 0;
+      const btnNext = document.getElementById('btn-next');
+      const btnFinish = document.getElementById('btn-finish-bottom');
+
+      if (idx === QUESTIONS.length - 1) {
+        btnNext.classList.add('hidden');
+        btnFinish.classList.remove('hidden');
+        btnFinish.classList.add('flex');
+      } else {
+        btnNext.classList.remove('hidden');
+        btnFinish.classList.add('hidden');
+        btnFinish.classList.remove('flex');
+      }
+
+      // Update status tombol Ragu-ragu
+      const isDoubt = !!examState.doubts[idx];
+      const doubtIcon = document.getElementById('doubt-checkbox-icon');
+      doubtIcon.innerHTML = isDoubt ? '<span class="text-xs font-black text-slate-900">✓</span>' : '';
+
+      renderDrawerGrid();
+    }
+
+    function selectPG(qIdx, optIdx) {
+      examState.answers[qIdx] = optIdx;
+      renderQuestion(qIdx);
+    }
+
+    function togglePGK(qIdx, optIdx) {
+      let arr = Array.isArray(examState.answers[qIdx]) ? [...examState.answers[qIdx]] : [];
+      if (arr.includes(optIdx)) {
+        arr = arr.filter(item => item !== optIdx);
+      } else {
+        arr.push(optIdx);
+      }
+      arr.sort();
+      if (arr.length === 0) {
+        delete examState.answers[qIdx];
+      } else {
+        examState.answers[qIdx] = arr;
+      }
+      renderQuestion(qIdx);
+    }
+
+    function selectBS(qIdx, stmtIdx, boolVal) {
+      const q = QUESTIONS[qIdx];
+      let arr = Array.isArray(examState.answers[qIdx])
+        ? [...examState.answers[qIdx]]
+        : new Array(q.statements.length).fill(null);
+      arr[stmtIdx] = boolVal;
+      examState.answers[qIdx] = arr;
+      renderQuestion(qIdx);
+    }
+
+    function toggleDoubt() {
+      const idx = examState.currentIndex;
+      examState.doubts[idx] = !examState.doubts[idx];
+      renderQuestion(idx);
+    }
+
+    function prevQuestion() {
+      if (examState.currentIndex > 0) {
+        renderQuestion(examState.currentIndex - 1);
+      }
+    }
+
+    function nextQuestion() {
+      if (examState.currentIndex < QUESTIONS.length - 1) {
+        renderQuestion(examState.currentIndex + 1);
+      }
+    }
+
+    function isQuestionAnswered(idx) {
+      const q = QUESTIONS[idx];
+      const ans = examState.answers[idx];
+      if (ans === undefined || ans === null) return false;
+      if (q.type === 'PG') return typeof ans === 'number';
+      if (q.type === 'PGK') return Array.isArray(ans) && ans.length > 0;
+      if (q.type === 'BS') return Array.isArray(ans) && ans.every(v => v !== null);
+      return false;
+    }
+
+    /* ======================================================================= */
+    /* DRAWER DAFTAR SOAL                                                      */
+    /* ======================================================================= */
+    function toggleDrawer(show) {
+      const drawer = document.getElementById('question-drawer');
+      if (show) {
+        renderDrawerGrid();
+        drawer.classList.remove('hidden');
+      } else {
+        drawer.classList.add('hidden');
+      }
+    }
+
+    function renderDrawerGrid() {
+      const grid = document.getElementById('drawer-grid');
+      if (!grid) return;
+
+      let answeredCount = 0;
+      let doubtCount = 0;
+      let emptyCount = 0;
+      const letters = ['A', 'B', 'C', 'D'];
+
+      let html = '';
+      QUESTIONS.forEach((q, idx) => {
+        const answered = isQuestionAnswered(idx);
+        const doubt = !!examState.doubts[idx];
+        const isCurrent = idx === examState.currentIndex;
+
+        if (doubt) doubtCount++;
+        if (answered) answeredCount++;
+        else emptyCount++;
+
+        let badgeText = '';
+        if (answered) {
+          if (q.type === 'PG') badgeText = letters[examState.answers[idx]];
+          else badgeText = '✓';
+        }
+
+        let btnClass = 'bg-white border-slate-300 text-slate-800 hover:bg-slate-100';
+        if (doubt) {
+          btnClass = 'bg-amber-400 border-amber-500 text-slate-900';
+        } else if (answered) {
+          btnClass = 'bg-slate-800 border-slate-900 text-white';
+        }
+
+        if (isCurrent) {
+          btnClass += ' ring-2 ring-blue-600 ring-offset-2';
+        }
+
+        html += `
+          <button type="button" onclick="renderQuestion(${idx}); toggleDrawer(false);"
+            class="relative h-12 rounded-xl border font-extrabold text-sm flex items-center justify-center transition ${btnClass}">
+            <span>${q.number}</span>
+            ${badgeText ? `<span class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center border border-white">${badgeText}</span>` : ''}
+          </button>
+        `;
+      });
+
+      grid.innerHTML = html;
+      document.getElementById('count-answered').textContent = answeredCount;
+      document.getElementById('count-doubt').textContent = doubtCount;
+      document.getElementById('count-empty').textContent = emptyCount;
+    }
+
+    /* ======================================================================= */
+    /* KONFIRMASI & PENYELESAIAN UJIAN                                         */
+    /* ======================================================================= */
+    function openSubmitModal() {
+      let empty = 0;
+      let doubt = 0;
+      QUESTIONS.forEach((_, idx) => {
+        if (!isQuestionAnswered(idx)) empty++;
+        if (examState.doubts[idx]) doubt++;
+      });
+
+      let msg = `Anda telah menjawab <strong>${QUESTIONS.length - empty} dari ${QUESTIONS.length}</strong> soal.`;
+      if (empty > 0 || doubt > 0) {
+        msg += `<br><span class="text-amber-700 font-semibold">Perhatian: Masih terdapat ${empty} soal kosong dan ${doubt} soal ditandai ragu-ragu.</span>`;
+      }
+      msg += `<br><br>Apakah Anda yakin ingin mengumpulkan jawaban sekarang?`;
+
+      document.getElementById('submit-modal-summary').innerHTML = msg;
+      const modal = document.getElementById('submit-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSubmitModal() {
+      const modal = document.getElementById('submit-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function evaluateQuestion(idx) {
+      const q = QUESTIONS[idx];
+      const ans = examState.answers[idx];
+      if (!isQuestionAnswered(idx)) return false;
+
+      if (q.type === 'PG') {
+        return ans === q.correct;
+      } else if (q.type === 'PGK') {
+        if (ans.length !== q.correct.length) return false;
+        return q.correct.every((val, i) => val === ans[i]);
+      } else if (q.type === 'BS') {
+        return q.correct.every((val, i) => val === ans[i]);
+      }
+      return false;
+    }
+
+    function finishExam(reason) {
+      examState.isActive = false;
+      clearInterval(examState.timerInterval);
+      closeSubmitModal();
+      toggleDrawer(false);
+
+      // Lepas kunci fullscreen & seleksi
+      document.body.classList.remove('exam-locked');
+      document.getElementById('security-badge').classList.add('hidden');
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+
+      // Hitung Skor
+      let correctCount = 0;
+      QUESTIONS.forEach((_, idx) => {
+        if (evaluateQuestion(idx)) correctCount++;
+      });
+
+      const score = ((correctCount / QUESTIONS.length) * 100).toFixed(1).replace('.0', '');
+      const usedSec = TOTAL_DURATION_SECONDS - examState.remainingSeconds;
+      const usedMin = Math.floor(usedSec / 60);
+      const usedRemSec = usedSec % 60;
+      const timeStr = `${String(usedMin).padStart(2, '0')}:${String(usedRemSec).padStart(2, '0')}`;
+
+      let reasonLabel = "Dikumpulkan Manual oleh Peserta";
+      if (reason === 'timeout') reasonLabel = "Waktu Ujian 75 Menit Habis (Otomatis)";
+      if (reason === 'violation') reasonLabel = "Dikunci Otomatis Akibat Pelanggaran Keamanan";
+
+      document.getElementById('result-student-info').textContent = `${examState.studentName} (${examState.studentCode}) • Status: ${reasonLabel}`;
+      document.getElementById('res-score').textContent = score;
+      document.getElementById('res-correct').textContent = correctCount;
+      document.getElementById('res-wrong').textContent = QUESTIONS.length - correctCount;
+      document.getElementById('res-violations').textContent = `${examState.violations}x`;
+      document.getElementById('res-time-used').textContent = `Durasi: ${timeStr}`;
+
+      examState.lastSummaryText =
+        `*HASIL PSAS BAHASA INDONESIA KELAS IX*\n` +
+        `Nama: ${examState.studentName}\n` +
+        `Kelas/Absen: ${examState.studentCode}\n` +
+        `Nilai Akhir: *${score}* (Benar ${correctCount}/${QUESTIONS.length})\n` +
+        `Waktu Pengerjaan: ${timeStr}\n` +
+        `Pelanggaran Keluar Web: ${examState.violations}x\n` +
+        `Status: ${reasonLabel}`;
+
+      renderReviewList();
+
+      document.getElementById('view-exam').classList.add('hidden');
+      document.getElementById('view-result').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function shareResultWhatsApp() {
+      const encoded = encodeURIComponent(examState.lastSummaryText);
+      window.open(`https://wa.me/?text=${encoded}`, '_blank');
+    }
+
+    function renderReviewList() {
+      const container = document.getElementById('review-list');
+      const letters = ['A', 'B', 'C', 'D'];
+      let html = '';
+
+      QUESTIONS.forEach((q, idx) => {
+        const isCorrect = evaluateQuestion(idx);
+        const ans = examState.answers[idx];
+
+        let userAnsText = '<span class="text-slate-400 italic">Tidak dijawab</span>';
+        let keyAnsText = '';
+
+        if (q.type === 'PG') {
+          if (typeof ans === 'number') {
+            userAnsText = `<strong>${letters[ans]}.</strong> ${q.options[ans]}`;
+          }
+          keyAnsText = `<strong>${letters[q.correct]}.</strong> ${q.options[q.correct]}`;
+        } else if (q.type === 'PGK') {
+          if (Array.isArray(ans) && ans.length > 0) {
+            userAnsText = ans.map(i => `✓ ${q.options[i]}`).join('<br>');
+          }
+          keyAnsText = q.correct.map(i => `✓ ${q.options[i]}`).join('<br>');
+        } else if (q.type === 'BS') {
+          if (Array.isArray(ans)) {
+            userAnsText = ans.map((v, i) => `P${i + 1}: ${v === null ? '-' : (v ? 'Benar' : 'Salah')}`).join(' | ');
+          }
+          keyAnsText = q.correct.map((v, i) => `P${i + 1}: ${v ? 'Benar' : 'Salah'}`).join(' | ');
+        }
+
+        html += `
+          <div class="p-4 sm:p-5 rounded-2xl border ${isCorrect ? 'border-emerald-200 bg-emerald-50/30' : 'border-rose-200 bg-rose-50/30'}">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="font-extrabold text-sm text-slate-800">Soal No. ${q.number}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                ${isCorrect ? '✓ BENAR' : '✕ SALAH'}
+              </span>
+            </div>
+            <div class="text-sm text-slate-700 mb-3">${q.question}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-white p-3 rounded-xl border border-slate-200 mb-3">
+              <div>
+                <span class="block font-bold text-slate-500 uppercase mb-0.5">Jawaban Anda:</span>
+                <div class="text-slate-800">${userAnsText}</div>
+              </div>
+              <div>
+                <span class="block font-bold text-emerald-700 uppercase mb-0.5">Kunci Jawaban:</span>
+                <div class="text-emerald-900 font-semibold">${keyAnsText}</div>
+              </div>
+            </div>
+            <div class="text-xs sm:text-sm text-slate-700 bg-blue-50/80 border border-blue-200 rounded-xl p-3 leading-relaxed">
+              <strong class="text-blue-900">Pembahasan:</strong> ${q.explanation}
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+  </script>
+</body>
+</html>
